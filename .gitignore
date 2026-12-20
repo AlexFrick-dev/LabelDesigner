@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+node_modules/
+dist/
+
+# Храним инструкции в Git, даже если AGENTS.md исключён глобально.
+!AGENTS.md
