@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        if: hashFiles('LabelDesigner.slnx') != ''
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test LabelDesigner.slnx --configuration Release
+        if: hashFiles('LabelDesigner.slnx') != ''
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+        if: hashFiles('package.json') != ''
+      - run: npm run build
+        if: hashFiles('package.json') != ''
+
+  archtale-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: AlexFrick-dev/Archtale@759a37103668fef2af7761cf03fac07a0ac4e63e
+        with:
+          path: docs
